@@ -25,15 +25,15 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        // TODO: Uncomment the code below to pass the first stage
-        // database_file.seekg(16);  // Skip the first 16 bytes of the header
-        // 
-        // char buffer[2];
-        // database_file.read(buffer, 2);
-        // 
-        // unsigned short page_size = (static_cast<unsigned char>(buffer[1]) | (static_cast<unsigned char>(buffer[0]) << 8));
-        // 
-        // std::cout << "database page size: " << page_size << std::endl;
+        TODO: Uncomment the code below to pass the first stage
+        database_file.seekg(16);  // Skip the first 16 bytes of the header
+        
+        char buffer[2];
+        database_file.read(buffer, 2);
+        
+        unsigned short page_size = (static_cast<unsigned char>(buffer[1]) | (static_cast<unsigned char>(buffer[0]) << 8));
+        
+        std::cout << "database page size: " << page_size << std::endl;
     }
 
     return 0;
