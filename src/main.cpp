@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // 1. Always Parse Page Size first (Bytes 16-17)
+    // 1. Parse Page Size first (Bytes 16-17)
     database_file.seekg(16);
     char size_buffer[2];
     database_file.read(size_buffer, 2);
@@ -82,7 +82,7 @@ int main(int argc, char* argv[]) {
             int varint_bytes = 0;
             // Read Record Size (Payload size)
             uint64_t record_size = read_varint(database_file, varint_bytes);
-            // Read Row ID (safe to ignore, but must be skipped)
+            // Read Row ID (safe to ignore)
             uint64_t row_id = read_varint(database_file, varint_bytes);
 
             // Record Header starts here
@@ -103,7 +103,6 @@ int main(int argc, char* argv[]) {
             database_file.seekg(header_start_pos + header_size);
 
             // Calculate sizes and offsets for body data
-            // column 0: type, column 1: name, column 2: tbl_name
             std::string tbl_name = "";
             
             for (size_t i = 0; i < serial_types.size(); ++i) {
@@ -115,7 +114,6 @@ int main(int argc, char* argv[]) {
                 } else if (type >= 12 && type % 2 == 0) {
                     data_size = (type - 12) / 2; // BLOB type size calculation
                 } else {
-                    // Primitive sizes (integers/floats)
                     static const int static_sizes[] = {0, 1, 2, 3, 4, 6, 8, 8, 0, 0};
                     if (type < 10) data_size = static_sizes[type];
                 }
@@ -124,15 +122,17 @@ int main(int argc, char* argv[]) {
                     std::vector<char> name_buf(data_size);
                     database_file.read(name_buf.data(), data_size);
                     tbl_name = std::string(name_buf.begin(), name_buf.end());
-                    break; // Found what we need, can skip the remaining columns
+                    break; 
                 } else {
-                    // Skip data for columns we don't care about right now
                     database_file.seekg((uint64_t)database_file.tellg() + data_size);
                 }
             }
 
             if (!tbl_name.empty()) {
-                table_names.push_back(tbl_name);
+                // Ignore internal SQLite system tables (they always start with sqlite_)
+                if (tbl_name.rfind("sqlite_", 0) != 0) {
+                    table_names.push_back(tbl_name);
+                }
             }
         }
 
