@@ -3,6 +3,7 @@
 #include <fstream>
 #include <vector>
 #include <string>
+#include <cstdint> // <--- Added this to fix the uint64_t compilation errors
 
 // Helper function to read a SQLite variable-length integer (varint)
 uint64_t read_varint(std::ifstream& file, int& bytes_read) {
